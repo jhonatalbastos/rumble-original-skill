@@ -34,7 +34,7 @@ def run(cmd, env=None, label=""):
     dt = time.time() - t0
     if r.returncode != 0:
         print(r.stdout[-4000:])
-        raise SystemExit(f"FAILED ({r.returncode}) em {dt:.1f}s: {label or cmd[0]}")
+        raise SystemExit(f"FAILED ({r.returncode}) in {dt:.1f}s: {label or cmd[0]}")
     return dt
 
 
@@ -82,9 +82,9 @@ def make_lower(path, title, subtitle):
     small_font = ImageFont.truetype(font_path.replace("-Bold", "-Regular")
                                  if font_path and os.path.exists(font_path.replace("-Bold", "-Regular"))
                                  else font_path, 38)
-    tmp_dir = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
-    w = max(tmp.textlength(title, font=big_font),
-            tmp.textlength(subtitle, font=small_font)) + 44 * 2 + 12
+    measure = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+    w = max(measure.textlength(title, font=big_font),
+            measure.textlength(subtitle, font=small_font)) + 44 * 2 + 12
     w = min(int(w), 1180)
     h = 30 + 72 + 10 + 48 + 34
     img = Image.new("RGBA", (w, h), (6, 14, 26, 199))
@@ -231,7 +231,7 @@ def scene_motion(scene, seg, workdir, cfg):
     open(os.path.join(proj, "index.html"), "w", encoding="utf-8").write(doc)
     raw = seg + ".raw.mp4"
     tmp_dir = os.path.join(workdir, "tmp")
-    os.makedirs(tmp, exist_ok=True)
+    os.makedirs(tmp_dir, exist_ok=True)
     env = dict(os.environ, HYPERFRAMES_NO_TELEMETRY="1", DO_NOT_TRACK="1",
                TMPDIR=tmp_dir)
     if cfg.get("chrome"):
@@ -258,15 +258,15 @@ def main():
     def resolve(p):
         return p if os.path.isabs(p) else os.path.join(base_dir, p)
 
-    for chave in ("audio", "subtitles", "output", "hyperframes_cli", "chrome"):
-        if cfg.get(chave):
-            cfg[chave] = resolve(cfg[chave])
+    for key in ("audio", "subtitles", "output", "hyperframes_cli", "chrome"):
+        if cfg.get(key):
+            cfg[key] = resolve(cfg[key])
     for scene in cfg["scenes"]:
         if scene.get("material"):
             scene["material"] = resolve(scene["material"])
         if scene.get("background"):
             scene["background"]["file"] = resolve(scene["background"]["file"])
-    workdir = resolve(cfg.get("workdir", "hibrida-workdir"))
+    workdir = resolve(cfg.get("workdir", "hybrid-workdir"))
     seg_dir = os.path.join(workdir, "segments")
     os.makedirs(seg_dir, exist_ok=True)
     veil = os.path.join(workdir, "veil.png")
@@ -276,25 +276,25 @@ def main():
     timings, segments = {}, []
     t_total = time.time()
     for i, scene in enumerate(cfg["scenes"]):
-        seg = os.path.join(seg_dir, f"seg{i:02d}-{scene['tipo']}.mp4")
+        seg = os.path.join(seg_dir, f"seg{i:02d}-{scene['type']}.mp4")
         marker = seg + ".json"
         h = hash_scene(scene)
         ready = (not args.force and os.path.exists(seg) and os.path.exists(marker)
                   and json.load(open(marker)).get("hash") == h
                   and abs(duration_of(seg) - scene["duration"]) < 0.2)
         if ready:
-            log(f"seg{i:02d} {scene['tipo']}: reused")
-            timings[f"seg{i:02d}-{scene['tipo']}"] = 0.0
+            log(f"seg{i:02d} {scene['type']}: reused")
+            timings[f"seg{i:02d}-{scene['type']}"] = 0.0
         else:
             if scene["type"] == "motion":
                 dt = scene_motion(scene, seg, workdir, cfg)
             else:
                 dt = scene_base(scene, seg, workdir, veil)
             json.dump({"hash": h}, open(marker, "w"))
-            timings[f"seg{i:02d}-{scene['tipo']}"] = round(dt, 1)
-            log(f"seg{i:02d} {scene['tipo']}: {dt:.1f}s")
+            timings[f"seg{i:02d}-{scene['type']}"] = round(dt, 1)
+            log(f"seg{i:02d} {scene['type']}: {dt:.1f}s")
         segments.append(seg)
-    if args.so_segments:
+    if args.segments_only:
         print(json.dumps(timings, indent=2)); return
 
     concat_list = os.path.join(workdir, "concat.txt")
@@ -316,7 +316,7 @@ def main():
          "-movflags", "+faststart", cfg["output"]], label="final encode"), 1)
     timings["total"] = round(time.time() - t_total, 1)
     json.dump(timings, open(os.path.join(workdir, "timings.json"), "w"), indent=2)
-    log(f"ready: {cfg['saida']} em {timings['total']}s")
+    log(f"ready: {cfg['output']} in {timings['total']}s")
     print(json.dumps(timings, indent=2))
 
 
