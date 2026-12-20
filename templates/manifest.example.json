@@ -1,0 +1,36 @@
+{
+  "title": "Example headline, written for a US audience",
+  "total_duration": 62.0,
+  "audio": "narration.wav",
+  "subtitles": "subtitles.srt",
+  "output": "video-final.mp4",
+  "workdir": "hybrid-work",
+  "hyperframes_cli": "path/to/hyperframes",
+  "chrome": "path/to/chrome-headless-shell",
+  "scenes": [
+    {"type": "motion", "start": 0.0, "duration": 14.0,
+     "background": {"type": "photo", "file": "materials/title-photo.jpg"},
+     "texts": [
+       {"style": "kicker", "text": "NEWS · UNITED STATES", "at": 0.4},
+       {"style": "title", "text": "Headline line one", "at": 1.1},
+       {"style": "title", "text": "Headline line two", "at": 1.5},
+       {"style": "footer", "text": "Source: Outlet Name", "at": 2.8}],
+     "text_out_at": 5.2,
+     "lower_thirds": [
+       {"title": "Key name", "subtitle": "Who or what it is", "at": 6.0, "duration": 7.0}]},
+    {"type": "base", "start": 14.0, "duration": 16.0,
+     "material": "materials/01-clip.mp4",
+     "lower_thirds": [
+       {"title": "Key term", "subtitle": "short explanation", "at": 1.6, "duration": 8.0}]},
+    {"type": "base", "start": 30.0, "duration": 14.0,
+     "material": "materials/02-photo.jpg"},
+    {"type": "motion", "start": 44.0, "duration": 18.0,
+     "background": {"type": "photo", "file": "materials/closing-photo.jpg"},
+     "texts": [
+       {"style": "kicker", "text": "WHAT HAPPENS NEXT", "at": 0.4},
+       {"style": "item", "number": 1, "text": "First confirmed step", "at": 0.9},
+       {"style": "item", "number": 2, "text": "Second confirmed step", "at": 5.0},
+       {"style": "footer", "text": "Sources: Outlet A · Outlet B · Images: Pexels", "at": 12.0}],
+     "text_out_at": 17.0}
+  ]
+}

@@ -1,0 +1,64 @@
+# Rumble Original — strict ignore rules.
+# Secrets, runtime state and produced media NEVER enter git.
+# Run a secret/personal-data scan before every push.
+
+# Browser profile + session/cookies (the Rumble login lives here)
+profile/
+**/profile/
+cookies*.json
+*cookies*.json
+session*.json
+*session*.json
+
+# Credentials / environment
+.env
+.env.*
+*.env
+credentials*
+*secret*
+*.pem
+*.key
+id_rsa*
+token*
+*token*.json
+config.toml
+
+# Production state and outputs
+*.db
+*.sqlite
+*.sqlite3
+data/
+logs/
+*.log
+hybrid-work/
+**/segments/
+downloads/
+materials/
+*.mkv
+*.mp4
+*.webm
+*.wav
+*.mp3
+*.part
+*.ytdl
+
+# Channel brand images (local-only)
+identity/
+*.png
+*.jpg
+*.jpeg
+*.webp
+
+# Python / tooling
+__pycache__/
+*.pyc
+venv/
+.venv/
+bin/
+.pytest_cache/
+node_modules/
+
+# OS / editor
+.DS_Store
+*.swp
+*~
